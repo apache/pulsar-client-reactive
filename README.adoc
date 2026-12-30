@@ -144,8 +144,12 @@ Check that they're compatible with the Pulsar client.
 
 === Avoiding conflicting Pulsar clients
 
-This library uses the unshaded Pulsar client, `pulsar-client-original`.
-Don't combine it with the shaded `pulsar-client`, `pulsar-client-admin`, `pulsar-client-all` or `pulsar-client-v5-shaded` artifacts.
+This library requires the unshaded Pulsar client, `pulsar-client-original`, and adds it to your application as a runtime dependency.
+Don't exclude it or replace it with a shaded client.
+The library uses implementation classes of the Pulsar client that have different package names in the shaded clients, so features such as cached producers and the default message grouping would fail at runtime.
+For the same reason, don't pass a `PulsarClient` instance from a shaded client to this library.
+
+Don't combine this library with the shaded `pulsar-client`, `pulsar-client-admin`, `pulsar-client-all` or `pulsar-client-v5-shaded` artifacts.
 If another dependency adds one of them to your application, exclude it.
 
 With Gradle:
