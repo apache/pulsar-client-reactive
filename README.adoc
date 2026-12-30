@@ -293,8 +293,9 @@ The solution will limit reactive streams subscription requests to keep the numbe
 This limit is per-topic and impacts the local JVM only.
 
 === Shaded version of Caffeine
-A version of the provider is available that shades it usage of Caffeine.
-This is useful in scenarios where there is another version of Caffeine required in your application or if you do not want Caffeine on the classpath.
+A version of the provider is available that shades its usage of Caffeine.
+This is useful if you want the producer cache to use its own copy of Caffeine, separate from the version in your application.
+Caffeine is still on the classpath, because the Pulsar client depends on it.
 
 Adding shaded Caffeine based producer cache with Gradle:
 
