@@ -25,9 +25,10 @@ plugins {
 
 dependencies {
 	api(project(":pulsar-client-reactive-api"))
-	api(libs.pulsar.client.original)
+	api(libs.pulsar.client.api)
 	api(libs.reactor.core)
 	api(libs.slf4j.api)
+	implementation(libs.pulsar.client.original)
 	// the unshaded client does not include message encryption
 	runtimeOnly(libs.pulsar.client.messagecrypto.bc)
 

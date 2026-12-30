@@ -26,6 +26,7 @@ dependencies {
 	api(project(":pulsar-client-reactive-adapter"))
 	api(libs.caffeine)
 
+	testImplementation(libs.pulsar.client.original)
 	testImplementation(libs.junit.jupiter)
 	testImplementation(libs.assertj.core)
 	testImplementation(libs.reactor.test)

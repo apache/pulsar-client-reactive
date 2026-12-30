@@ -95,7 +95,8 @@ With Maven:
 
 The Pulsar client uses the Jackson 2.21.x LTS versions, but one of its transitive dependencies requests a Jackson 2.22.x version.
 As a result, your application might get a Jackson version that differs from the one that the Pulsar client is built and tested with, or a mix of the two.
-To use the same dependency versions as the Pulsar client, add the `pulsar-dependencies` BOM to your build.
+To use the same dependency versions as the Pulsar client, add the `pulsar-dependencies` BOM to your application's build.
+Don't use `enforcedPlatform` in a library that you publish, because the enforced versions would also apply to the users of the library.
 Its version should match the version of the Pulsar client.
 
 With Gradle:
@@ -122,6 +123,28 @@ With Maven:
 ----
 
 NOTE: Applications that use Spring Boot typically get their Jackson version from Spring Boot's dependency management instead.
+
+=== Avoiding conflicting Pulsar clients
+
+This library uses the unshaded Pulsar client, `pulsar-client-original`.
+Don't combine it with the shaded `pulsar-client`, `pulsar-client-admin`, `pulsar-client-all` or `pulsar-client-v5-shaded` artifacts.
+If another dependency adds one of them to your application, exclude it.
+
+With Gradle:
+
+[source,groovy]
+----
+configurations.configureEach {
+    exclude group: 'org.apache.pulsar', module: 'pulsar-client'
+    exclude group: 'org.apache.pulsar', module: 'pulsar-client-admin'
+    exclude group: 'org.apache.pulsar', module: 'pulsar-client-all'
+    exclude group: 'org.apache.pulsar', module: 'pulsar-client-v5-shaded'
+}
+----
+
+With Maven, add an `<exclusion>` for these artifacts to each dependency that introduces them.
+
+See https://pulsar.apache.org/docs/client-libraries/java-dependency-configuration/[Java dependency configuration] in the Pulsar documentation for more information.
 
 === Spring Boot
 When using the Spring Boot Pulsar Reactive starter there is no need to directly specify the client dependency as described above because it will be automatically added to dependencies as a transitive dependency of the `spring-boot-starter-pulsar-reactive` dependency.
