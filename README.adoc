@@ -20,6 +20,8 @@
 
 :github: https://github.com/apache/pulsar-client-reactive
 :latest_version: 0.7.0
+// keep in sync with the pulsar version in gradle/libs.versions.toml
+:pulsar_version: 5.0.2
 
 Reactive client for Apache Pulsar which is compatible with the Reactive Streams specification.
 This uses Project Reactor as the Reactive Streams implementation.
@@ -110,22 +112,22 @@ NOTE: Don't use `enforcedPlatform` in a library that you publish, because the en
 
 With Gradle:
 
-[source,groovy]
+[source,groovy,subs="verbatim,attributes"]
 ----
 dependencies {
-    implementation enforcedPlatform("org.apache.pulsar:pulsar-dependencies:5.0.2")
+    implementation enforcedPlatform("org.apache.pulsar:pulsar-dependencies:{pulsar_version}")
 }
 ----
 
 With Maven:
 
-[source,xml]
+[source,xml,subs="verbatim,attributes"]
 ----
 <!-- in your <dependencyManagement>/<dependencies> block -->
 <dependency>
   <groupId>org.apache.pulsar</groupId>
   <artifactId>pulsar-dependencies</artifactId>
-  <version>5.0.2</version>
+  <version>{pulsar_version}</version>
   <type>pom</type>
   <scope>import</scope>
 </dependency>
