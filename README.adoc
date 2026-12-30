@@ -93,11 +93,20 @@ With Maven:
 
 === Aligning dependencies with the Pulsar client
 
-The Pulsar client uses the Jackson 2.21.x LTS versions, but one of its transitive dependencies requests a Jackson 2.22.x version.
-As a result, your application might get a Jackson version that differs from the one that the Pulsar client is built and tested with, or a mix of the two.
+This library uses the unshaded Pulsar client.
+The libraries that the Pulsar client depends on are therefore on the runtime classpath of your application, where they can conflict with the versions that your application or its other dependencies use.
+
+Pay particular attention to these libraries:
+
+* *Netty*: the Pulsar client uses Netty 4.2.x, which can't be on the same classpath as Netty 4.1.x. All Netty modules should have the same version.
+* *Jackson*: the Pulsar client uses the Jackson 2.21.x LTS versions, but one of its transitive dependencies requests a Jackson 2.22.x version. Your application might get a different version than the one that the Pulsar client is built and tested with, or a mix of the two.
+* *Other common libraries*: Guava, Gson, Caffeine, Avro, SnakeYAML, Async HTTP Client, RoaringBitmap, Apache Commons (Lang, IO, Codec and Compress), Bouncy Castle, OpenTelemetry API and the Prometheus Java client (`simpleclient`). Check these if your application or another dependency uses a different version.
+
 To use the same dependency versions as the Pulsar client, add the `pulsar-dependencies` BOM to your application's build.
-Don't use `enforcedPlatform` in a library that you publish, because the enforced versions would also apply to the users of the library.
 Its version should match the version of the Pulsar client.
+If your application needs a different version of one of these libraries, verify that it's compatible with the Pulsar client.
+
+NOTE: Don't use `enforcedPlatform` in a library that you publish, because the enforced versions would also apply to the users of the library.
 
 With Gradle:
 
@@ -122,7 +131,16 @@ With Maven:
 </dependency>
 ----
 
-NOTE: Applications that use Spring Boot typically get their Jackson version from Spring Boot's dependency management instead.
+To check the versions that your application gets, inspect its runtime dependencies:
+
+[source,shell]
+----
+./gradlew dependencies --configuration runtimeClasspath
+mvn dependency:tree -Dscope=runtime
+----
+
+NOTE: Applications that use Spring Boot typically get the versions of many of these libraries, including Netty and Jackson, from Spring Boot's dependency management instead.
+Check that they're compatible with the Pulsar client.
 
 === Avoiding conflicting Pulsar clients
 
