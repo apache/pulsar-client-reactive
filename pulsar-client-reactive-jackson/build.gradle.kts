@@ -28,7 +28,7 @@ dependencies {
 	api(libs.jackson.databind)
 	api(libs.jackson.datatype.jsr310)
 
-	testImplementation(libs.pulsar.client.shaded)
+	testImplementation(libs.pulsar.client.original)
 	testImplementation(libs.junit.jupiter)
 	testImplementation(libs.assertj.core)
 }

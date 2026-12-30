@@ -25,9 +25,11 @@ plugins {
 
 dependencies {
 	api(project(":pulsar-client-reactive-api"))
-	api(libs.pulsar.client.shaded)
+	api(libs.pulsar.client.original)
 	api(libs.reactor.core)
 	api(libs.slf4j.api)
+	// the unshaded client does not include message encryption
+	runtimeOnly(libs.pulsar.client.messagecrypto.bc)
 
 	testImplementation(libs.junit.jupiter)
 	testImplementation(libs.reactor.test)
@@ -35,7 +37,7 @@ dependencies {
 	testImplementation(libs.bundles.log4j)
 	testImplementation(libs.mockito.core)
 
-	"intTestImplementation"(libs.pulsar.client.all)
+	"intTestImplementation"(libs.pulsar.client.admin.original)
 	"intTestImplementation"(project(":pulsar-client-reactive-producer-cache-caffeine"))
 	"intTestImplementation"(project(":pulsar-client-reactive-producer-cache-caffeine-shaded", configuration = "shadow"))
 	"intTestImplementation"(libs.junit.jupiter)

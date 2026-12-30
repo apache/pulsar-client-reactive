@@ -39,14 +39,23 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 tasks.named<JavaCompile>(JavaPlugin.COMPILE_JAVA_TASK_NAME) {
-	options.release = 8
+	options.release = 17
 }
 
 tasks.withType<Javadoc>().configureEach {
 	options.encoding = "UTF-8"
 }
 
+// Build and test with the dependency versions that the Pulsar client is built with.
+// This configuration isn't published, so it doesn't constrain the users of the library.
+val pulsarDependencies = configurations.dependencyScope("pulsarDependencies")
+val classpathName = Regex("(.*C|c)ompileClasspath|(.*R|r)untimeClasspath")
+configurations.matching { classpathName.matches(it.name) }.configureEach {
+	extendsFrom(pulsarDependencies.get())
+}
+
 dependencies {
+	pulsarDependencies(enforcedPlatform(libs.findLibrary("pulsar-dependencies").get()))
 	testRuntimeOnly(libs.findLibrary("junit-platform-launcher").get())
 }
 
