@@ -91,6 +91,38 @@ With Maven:
 </dependency>
 ----
 
+=== Aligning dependencies with the Pulsar client
+
+The Pulsar client uses the Jackson 2.21.x LTS versions, but one of its transitive dependencies requests a Jackson 2.22.x version.
+As a result, your application might get a Jackson version that differs from the one that the Pulsar client is built and tested with, or a mix of the two.
+To use the same dependency versions as the Pulsar client, add the `pulsar-dependencies` BOM to your build.
+Its version should match the version of the Pulsar client.
+
+With Gradle:
+
+[source,groovy]
+----
+dependencies {
+    implementation enforcedPlatform("org.apache.pulsar:pulsar-dependencies:5.0.2")
+}
+----
+
+With Maven:
+
+[source,xml]
+----
+<!-- in your <dependencyManagement>/<dependencies> block -->
+<dependency>
+  <groupId>org.apache.pulsar</groupId>
+  <artifactId>pulsar-dependencies</artifactId>
+  <version>5.0.2</version>
+  <type>pom</type>
+  <scope>import</scope>
+</dependency>
+----
+
+NOTE: Applications that use Spring Boot typically get their Jackson version from Spring Boot's dependency management instead.
+
 === Spring Boot
 When using the Spring Boot Pulsar Reactive starter there is no need to directly specify the client dependency as described above because it will be automatically added to dependencies as a transitive dependency of the `spring-boot-starter-pulsar-reactive` dependency.
 
