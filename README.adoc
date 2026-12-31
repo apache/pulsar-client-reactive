@@ -174,8 +174,6 @@ See https://pulsar.apache.org/docs/client-libraries/java-dependency-configuratio
 Spring Boot manages the versions of the Pulsar client, Netty, Jackson and other libraries that this library uses.
 You don't need to add the `pulsar-dependencies` BOM, but you have to override the versions that don't match.
 
-==== Spring Boot 4.x
-
 Spring Boot 4.x doesn't include a starter for this library or manage its version.
 Add the dependencies as described in <<Getting it>> and set the `pulsar.version` property to the Pulsar client version that this library uses.
 Otherwise, Spring Boot replaces the Pulsar client with the version that it manages.
@@ -195,12 +193,8 @@ With Maven:
 <pulsar.version>{pulsar_version}</pulsar.version>
 ----
 
-==== Spring Boot 3.5.x
-
-The `spring-boot-starter-pulsar-reactive` starter in Spring Boot 3.5.x uses an earlier version of this library, and it works without further configuration.
-
-If you override `pulsar-reactive.version` with 0.8.0 or later, also set `pulsar.version` to {pulsar_version} and `netty.version` to a 4.2.x version.
-Overriding only `pulsar-reactive.version` causes errors at runtime.
+NOTE: Version 0.8.0 and later of this library don't support Spring Boot 3.x.
+The `spring-boot-starter-pulsar-reactive` starter in Spring Boot 3.x uses an earlier version of this library, and Spring Boot 4.0 removed it.
 
 See https://docs.spring.io/spring-boot/appendix/dependency-versions/properties.html[Version Properties] in the Spring Boot documentation for the properties that you can override.
 
