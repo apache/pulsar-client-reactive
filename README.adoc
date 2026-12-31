@@ -141,8 +141,7 @@ To check the versions that your application gets, inspect its runtime dependenci
 mvn dependency:tree -Dscope=runtime
 ----
 
-NOTE: Applications that use Spring Boot typically get the versions of many of these libraries, including Netty and Jackson, from Spring Boot's dependency management instead.
-Check that they're compatible with the Pulsar client.
+If your application uses Spring Boot, see <<Spring Boot>> instead.
 
 === Avoiding conflicting Pulsar clients
 
@@ -171,22 +170,21 @@ With Maven, add an `<exclusion>` for these artifacts to each dependency that int
 See https://pulsar.apache.org/docs/client-libraries/java-dependency-configuration/[Java dependency configuration] in the Pulsar documentation for more information.
 
 === Spring Boot
-When using the Spring Boot Pulsar Reactive starter there is no need to directly specify the client dependency as described above because it will be automatically added to dependencies as a transitive dependency of the `spring-boot-starter-pulsar-reactive` dependency.
 
-The Spring Boot https://docs.spring.io/spring-boot/docs/current/reference/html/appendix-dependency-versions.html[Dependency Version properties] define `pulsar-reactive.version` for controlling the Pulsar Java Reactive client version.
+Spring Boot manages the versions of the Pulsar client, Netty, Jackson and other libraries that this library uses.
+You don't need to add the `pulsar-dependencies` BOM, but you have to override the versions that don't match.
 
-You can find more information about using Pulsar with Spring Boot in the https://docs.spring.io/spring-boot/reference/messaging/pulsar.html[Spring Boot documentation].
+==== Spring Boot 4.x
+
+Spring Boot 4.x doesn't include a starter for this library or manage its version.
+Add the dependencies as described in <<Getting it>> and set the `pulsar.version` property to the Pulsar client version that this library uses.
+Otherwise, Spring Boot replaces the Pulsar client with the version that it manages.
 
 With Gradle:
 
 [source,groovy,subs="verbatim,attributes"]
 ----
-// Alternatively, you can set the `pulsar-reactive.version` property in the `gradle.properties` file.
-ext['pulsar-reactive.version'] = '{latest_version}'
-
-dependencies {
-  implementation 'org.springframework.boot:spring-boot-starter-pulsar-reactive'
-}
+ext['pulsar.version'] = '{pulsar_version}'
 ----
 
 With Maven:
@@ -194,16 +192,17 @@ With Maven:
 [source,xml,subs="verbatim,attributes"]
 ----
 <!-- in your <properties> block -->
-<pulsar-reactive.version>{latest_version}</pulsar-reactive.version>
-
-<!-- in your <dependencies> block -->
-<dependency>
-  <groupId>org.springframework.boot</groupId>
-  <artifactId>spring-boot-starter-pulsar-reactive</artifactId>
-</dependency>
+<pulsar.version>{pulsar_version}</pulsar.version>
 ----
 
-NOTE: In both Maven and Gradle cases above, the `pulsar-reactive.version` only needs to be specified when you want to override the version of the client that Spring Boot recommends.
+==== Spring Boot 3.5.x
+
+The `spring-boot-starter-pulsar-reactive` starter in Spring Boot 3.5.x uses an earlier version of this library, and it works without further configuration.
+
+If you override `pulsar-reactive.version` with 0.8.0 or later, also set `pulsar.version` to {pulsar_version} and `netty.version` to a 4.2.x version.
+Overriding only `pulsar-reactive.version` causes errors at runtime.
+
+See https://docs.spring.io/spring-boot/appendix/dependency-versions/properties.html[Version Properties] in the Spring Boot documentation for the properties that you can override.
 
 == Usage
 
