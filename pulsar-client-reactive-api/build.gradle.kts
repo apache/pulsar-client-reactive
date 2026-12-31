@@ -29,7 +29,7 @@ dependencies {
 	api(libs.slf4j.api)
 	implementation(libs.jctools.core)
 
-	testImplementation(libs.pulsar.client.shaded)
+	testImplementation(libs.pulsar.client.original)
 	testImplementation(libs.junit.jupiter)
 	testImplementation(libs.junit.jupiter.params)
 	testImplementation(libs.reactor.test)

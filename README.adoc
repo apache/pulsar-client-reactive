@@ -20,13 +20,15 @@
 
 :github: https://github.com/apache/pulsar-client-reactive
 :latest_version: 0.7.0
+// keep in sync with the pulsar version in gradle/libs.versions.toml
+:pulsar_version: 5.0.2
 
 Reactive client for Apache Pulsar which is compatible with the Reactive Streams specification.
 This uses Project Reactor as the Reactive Streams implementation.
 
 == Getting it
 
-*This library requires Java 8 or + to run*.
+*This library requires Java 17 or + to run*.
 
 With Gradle:
 
@@ -91,22 +93,29 @@ With Maven:
 </dependency>
 ----
 
-=== Spring Boot
-When using the Spring Boot Pulsar Reactive starter there is no need to directly specify the client dependency as described above because it will be automatically added to dependencies as a transitive dependency of the `spring-boot-starter-pulsar-reactive` dependency.
+=== Aligning dependencies with the Pulsar client
 
-The Spring Boot https://docs.spring.io/spring-boot/docs/current/reference/html/appendix-dependency-versions.html[Dependency Version properties] define `pulsar-reactive.version` for controlling the Pulsar Java Reactive client version.
+This library uses the unshaded Pulsar client.
+The libraries that the Pulsar client depends on are therefore on the runtime classpath of your application, where they can conflict with the versions that your application or its other dependencies use.
 
-You can find more information about using Pulsar with Spring Boot in the https://docs.spring.io/spring-boot/reference/messaging/pulsar.html[Spring Boot documentation].
+Pay particular attention to these libraries:
+
+* *Netty*: the Pulsar client uses Netty 4.2.x, which can't be on the same classpath as Netty 4.1.x. All Netty modules should have the same version.
+* *Jackson*: the Pulsar client uses the Jackson 2.21.x LTS versions, but one of its transitive dependencies requests a Jackson 2.22.x version. Your application might get a different version than the one that the Pulsar client is built and tested with, or a mix of the two.
+* *Other common libraries*: Guava, Gson, Caffeine, Avro, SnakeYAML, Async HTTP Client, RoaringBitmap, Apache Commons (Lang, IO, Codec and Compress), Bouncy Castle, OpenTelemetry API and the Prometheus Java client (`simpleclient`). Check these if your application or another dependency uses a different version.
+
+To use the same dependency versions as the Pulsar client, add the `pulsar-dependencies` BOM to your application's build.
+Its version should match the version of the Pulsar client.
+If your application needs a different version of one of these libraries, verify that it's compatible with the Pulsar client.
+
+NOTE: Don't use `enforcedPlatform` in a library that you publish, because the enforced versions would also apply to the users of the library.
 
 With Gradle:
 
 [source,groovy,subs="verbatim,attributes"]
 ----
-// Alternatively, you can set the `pulsar-reactive.version` property in the `gradle.properties` file.
-ext['pulsar-reactive.version'] = '{latest_version}'
-
 dependencies {
-  implementation 'org.springframework.boot:spring-boot-starter-pulsar-reactive'
+    implementation enforcedPlatform("org.apache.pulsar:pulsar-dependencies:{pulsar_version}")
 }
 ----
 
@@ -114,17 +123,80 @@ With Maven:
 
 [source,xml,subs="verbatim,attributes"]
 ----
-<!-- in your <properties> block -->
-<pulsar-reactive.version>{latest_version}</pulsar-reactive.version>
-
-<!-- in your <dependencies> block -->
+<!-- in your <dependencyManagement>/<dependencies> block -->
 <dependency>
-  <groupId>org.springframework.boot</groupId>
-  <artifactId>spring-boot-starter-pulsar-reactive</artifactId>
+  <groupId>org.apache.pulsar</groupId>
+  <artifactId>pulsar-dependencies</artifactId>
+  <version>{pulsar_version}</version>
+  <type>pom</type>
+  <scope>import</scope>
 </dependency>
 ----
 
-NOTE: In both Maven and Gradle cases above, the `pulsar-reactive.version` only needs to be specified when you want to override the version of the client that Spring Boot recommends.
+To check the versions that your application gets, inspect its runtime dependencies:
+
+[source,shell]
+----
+./gradlew dependencies --configuration runtimeClasspath
+mvn dependency:tree -Dscope=runtime
+----
+
+If your application uses Spring Boot, see <<Spring Boot>> instead.
+
+=== Avoiding conflicting Pulsar clients
+
+This library requires the unshaded Pulsar client, `pulsar-client-original`, and adds it to your application as a runtime dependency.
+Don't exclude it or replace it with a shaded client.
+The library uses implementation classes of the Pulsar client that have different package names in the shaded clients, so features such as cached producers and the default message grouping would fail at runtime.
+For the same reason, don't pass a `PulsarClient` instance from a shaded client to this library.
+
+Don't combine this library with the shaded `pulsar-client`, `pulsar-client-admin`, `pulsar-client-all` or `pulsar-client-v5-shaded` artifacts.
+If another dependency adds one of them to your application, exclude it.
+
+With Gradle:
+
+[source,groovy]
+----
+configurations.configureEach {
+    exclude group: 'org.apache.pulsar', module: 'pulsar-client'
+    exclude group: 'org.apache.pulsar', module: 'pulsar-client-admin'
+    exclude group: 'org.apache.pulsar', module: 'pulsar-client-all'
+    exclude group: 'org.apache.pulsar', module: 'pulsar-client-v5-shaded'
+}
+----
+
+With Maven, add an `<exclusion>` for these artifacts to each dependency that introduces them.
+
+See https://pulsar.apache.org/docs/client-libraries/java-dependency-configuration/[Java dependency configuration] in the Pulsar documentation for more information.
+
+=== Spring Boot
+
+Spring Boot manages the versions of the Pulsar client, Netty, Jackson and other libraries that this library uses.
+You don't need to add the `pulsar-dependencies` BOM, but you have to override the versions that don't match.
+
+Spring Boot 4.x doesn't include a starter for this library or manage its version.
+Add the dependencies as described in <<Getting it>> and set the `pulsar.version` property to the Pulsar client version that this library uses.
+Otherwise, Spring Boot replaces the Pulsar client with the version that it manages.
+
+With Gradle:
+
+[source,groovy,subs="verbatim,attributes"]
+----
+ext['pulsar.version'] = '{pulsar_version}'
+----
+
+With Maven:
+
+[source,xml,subs="verbatim,attributes"]
+----
+<!-- in your <properties> block -->
+<pulsar.version>{pulsar_version}</pulsar.version>
+----
+
+NOTE: Version 0.8.0 and later of this library don't support Spring Boot 3.x.
+The `spring-boot-starter-pulsar-reactive` starter in Spring Boot 3.x uses an earlier version of this library, and Spring Boot 4.0 removed it.
+
+See https://docs.spring.io/spring-boot/appendix/dependency-versions/properties.html[Version Properties] in the Spring Boot documentation for the properties that you can override.
 
 == Usage
 
@@ -216,8 +288,9 @@ The solution will limit reactive streams subscription requests to keep the numbe
 This limit is per-topic and impacts the local JVM only.
 
 === Shaded version of Caffeine
-A version of the provider is available that shades it usage of Caffeine.
-This is useful in scenarios where there is another version of Caffeine required in your application or if you do not want Caffeine on the classpath.
+A version of the provider is available that shades its usage of Caffeine.
+This is useful if you want the producer cache to use its own copy of Caffeine, separate from the version in your application.
+Caffeine is still on the classpath, because the Pulsar client depends on it.
 
 Adding shaded Caffeine based producer cache with Gradle:
 

@@ -33,6 +33,7 @@ dependencies {
 	implementation(libs.caffeine)
 	shadow(project(":pulsar-client-reactive-adapter"))
 
+	testImplementation(libs.pulsar.client.original)
 	testImplementation(libs.junit.jupiter)
 	testImplementation(libs.assertj.core)
 	testImplementation(libs.reactor.test)
